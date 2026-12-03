@@ -676,16 +676,57 @@ Mis 13 figuras:
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, few-shot, cadena de pensamiento (paso a paso), restricciones, formato de salida |
+| Objetivo del prompt | Responder las subpreguntas y la pregunta analítica con mis resultados reales, y redactar hallazgos, recomendaciones y limitaciones |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, secciones 6.1 a 6.5; secciones 7, 8 y 9 de `reports/analytical_report.md` |
 
 ```text
+<rol>
+Actúa como analista de datos senior que redacta conclusiones para tomadores de decisiones de política ambiental y de movilidad.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire. Pregunta: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5? Tipo de análisis: descriptivo-diagnóstico.
+Datos: panel de 60 países 2010-2023 (43 de ingreso alto, ninguno de ingreso bajo, 33 de Europa y Asia Central), Washington 2017-2025 y 39 condados de Washington.
+</contexto>
+
+<resultados_reales>
+Subpregunta 1 (32 países balanceados 2012-2023): ventas de EV de 117.887 a 13.385.980 (113,5 veces); PM2.5 promedio de 17,71 a 15,37 µg/m³ (-13,2 %); entre 2020 y 2023 las ventas se multiplicaron por 4,6 y el PM2.5 pasó de 15,05 a 15,37.
+Subpregunta 2 (581 observaciones país-año): Spearman entre crecimiento de ventas y cambio del PM2.5 = 0,085; sin los 92 atípicos (15,8 %) = 0,041.
+Subpregunta 3 (2023): mediana del PM2.5 por ingreso: medio bajo 32,77 µg/m³ (5 países), medio alto 22,85 (12), alto 10,08 (43); mediana de EV acumulados: 9.960, 37.353 y 88.570. En ingreso alto la mediana del PM2.5 bajó de 12,31 (2015) a 10,08 (2023).
+Subpregunta 4 (Washington 2017-2023, n = 7): Pearson -0,523, Spearman -0,357 entre % de EV y PM2.5 promedio de EE. UU. (dato nacional).
+Subpregunta 5: King 9,16 % de EV (4,5 veces la mediana de 2,05 % de los 39 condados), San Juan 6,94 %, Snohomish 5,72 %.
+Complemento (60 países, 2023): Spearman entre ventas acumuladas de EV y PM2.5 = -0,442; los países con más EV son también de ingreso alto.
+</resultados_reales>
+
+<ejemplo>
+Formato de un hallazgo:
+"**Hallazgo 1. [Título corto].** Qué se encontró: ... Evidencia: [cifras y sección del notebook]. Implicación: ..."
+</ejemplo>
+
+<instruccion>
+Razona paso a paso y entrega, en este orden:
+1. Respuesta breve a cada una de las 5 subpreguntas (1 o 2 oraciones cada una).
+2. Respuesta a la pregunta analítica principal en un párrafo, citando cifras.
+3. Entre 3 y 5 hallazgos clave con el formato del ejemplo.
+4. Al menos 3 recomendaciones accionables, indicando de qué hallazgo sale cada una.
+5. Limitaciones (cobertura, período, calidad de datos, sesgos, variables faltantes) y próximos pasos.
+</instruccion>
+
+<restricciones>
+- Usa SOLO las cifras de <resultados_reales>; no inventes datos ni fuentes.
+- No afirmes causalidad: con un análisis descriptivo-diagnóstico solo hay asociación.
+- Las recomendaciones deben salir de los hallazgos, no de conocimiento general.
+- Coma decimal y unidades del diccionario.
+</restricciones>
+
+<formato>
+Markdown con encabezados numerados 6.1 a 6.5, listo para pegar en el notebook y en el informe.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** comparé cada cifra de las secciones 6.1 a 6.5 con las salidas del notebook (secciones 5.1 a 5.9) y todas coinciden. Comprobé que cada una de las 4 recomendaciones indica de qué hallazgo sale y que ninguna frase afirma causalidad. La respuesta a la pregunta es "no se puede afirmar", y estoy de acuerdo con ella porque la asociación entre países (−0,442) se confunde con el nivel de ingreso. Las limitaciones incluyen los sesgos que yo había detectado: el grupo de ingreso medio bajo con 1 solo país en 2015 y 2019, y el PM2.5 nacional en Washington.
 
 **Prompt 2:**
 
@@ -727,16 +768,51 @@ Mis 13 figuras:
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, descomposición o encadenamiento de prompts, restricciones, autoverificación o crítica |
+| Objetivo del prompt | Estructurar el informe analítico con los 10 apartados de la guía en formato APA 7.ª, reutilizando mis textos ya verificados |
+| Evidencia del resultado | `reports/analytical_report.md` y `reports/analytical_report.pdf` |
 
 ```text
+<rol>
+Actúa como editor técnico que estructura informes analíticos en formato APA 7.ª edición.
+</rol>
 
+<contexto>
+Debo entregar reports/analytical_report.md (y exportarlo a PDF con pandoc) con esta estructura obligatoria:
+1. Portada: nombre del proyecto, aprendiz, ficha, código de la evidencia y fecha.
+2. Resumen ejecutivo (máximo media página): la pregunta, la respuesta, los hallazgos principales y las recomendaciones.
+3. Contexto y pregunta analítica: problema, propósito, subpreguntas y tipo de análisis.
+4. Datos: fuentes y su confiabilidad, diccionario de datos y resumen de la preparación y limpieza.
+5. Metodología: técnicas y herramientas (Pandas, Matplotlib, Seaborn, medidas estadísticas) y cómo usé la IA.
+6. Resultados: análisis univariado y bivariado, con figuras numeradas, tituladas e interpretadas.
+7. Respuesta a la pregunta analítica y hallazgos clave.
+8. Recomendaciones.
+9. Limitaciones y próximos pasos.
+10. Referencias en APA 7.ª.
+
+Datos de portada: Juan Camilo Sarrazola Agudelo, ficha 3169902, SENA CTMA, instructor Carlos Navia, evidencia GA1-220501094-01-AA1-EV09, fecha 3 de diciembre de 2026.
+Ya tengo redactados y verificados: subpreguntas (docs/subpreguntas.md), diccionario de datos (docs/data_dictionary.md), las interpretaciones de las secciones 4.2 a 5.9 del notebook y las secciones 6.1 a 6.5 (respuesta, hallazgos, recomendaciones y limitaciones).
+Figuras en reports/figures/ (el informe está en reports/, así que la ruta relativa es figures/<archivo>.png).
+Fuentes de datos verificadas: Washington State Department of Licensing, Electric Vehicle Population Data y Electric Vehicle Population Size History By County (Data.gov, actualizados en 2026); International Energy Agency, Global EV Outlook 2025, procesado por Our World in Data; Banco Mundial, PM2.5 air pollution, mean annual exposure (micrograms per cubic meter), World Development Indicators, actualizado el 8 de octubre de 2026.
+</contexto>
+
+<instruccion>
+Arma el informe completo en Markdown reutilizando mis textos ya verificados. Numera las figuras en el orden en que aparecen (Figura 1, Figura 2...) con título en cursiva y una nota de interpretación debajo. Para la sustentación las figuras clave son ev_sales_pm25_trend, ev_cum_vs_pm25_2023_scatter y pm25_by_income_group_boxplot.
+</instruccion>
+
+<restricciones>
+- No inventes cifras ni referencias: usa solo mis resultados y las fuentes listadas, más las referencias de pandas (McKinney, 2010), Matplotlib (Hunter, 2007), seaborn (Waskom, 2021) y del asistente de IA.
+- El resumen ejecutivo no debe pasar de media página.
+- No afirmes causalidad.
+</restricciones>
+
+<autoverificacion>
+Al final, haz una lista de chequeo de los 10 apartados obligatorios y de los elementos APA (citas en el texto, lista de referencias en orden alfabético, sangría francesa, cita del asistente de IA).
+</autoverificacion>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** antes del prompt verifiqué que las 4 fuentes de datos existen: busqué las URL en mi README, comprobé los nombres en las páginas de Data.gov, del Banco Mundial y de Our World in Data, y saqué la fecha de actualización del Banco Mundial (8 de octubre de 2026) del encabezado del CSV descargado. La página del Banco Mundial confirmó que la unidad del PM2.5 es µg/m³. En Our World in Data los metadatos citaban el Global EV Outlook en dos ediciones (2025 en las columnas y 2026 en el gráfico); elegí la 2025 porque es la que aparece en las columnas de datos. Las referencias de pandas, Matplotlib y seaborn tienen DOI. Para que las cifras del informe fueran idénticas a las del notebook, lo armé con un script que copia las interpretaciones directamente del notebook en lugar de reescribirlas. El script confirmó 13 figuras, 4 tablas y un resumen ejecutivo de 169 palabras. Exporté a PDF con pandoc y Edge, y revisé en el PDF la portada, las figuras, las tablas y la sangría francesa de las referencias.
 
 **Prompt 2:**
 
