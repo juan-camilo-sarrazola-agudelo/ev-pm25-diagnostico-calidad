@@ -592,16 +592,49 @@ Lista numerada 5.1 a 5.9 con el texto listo para pegar, empezando cada uno con "
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, generación de alternativas, autoverificación o crítica, restricciones, formato de salida |
+| Objetivo del prompt | Obtener una lista de chequeo para revisar mis 13 figuras contra los requisitos de la guía y elegir las 3 figuras clave para la sustentación |
+| Evidencia del resultado | 13 figuras en `reports/figures/`; figuras clave: `ev_sales_pm25_trend.png`, `ev_cum_vs_pm25_2023_scatter.png` y `pm25_by_income_group_boxplot.png` |
 
 ```text
+<rol>
+Actúa como especialista en visualización de datos que revisa figuras para un informe analítico.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire. Pregunta: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
+La guía exige: mínimo 5 figuras de al menos 3 tipos distintos; cada una con título, ejes con etiqueta y unidad, leyenda cuando aplique e interpretación escrita; guardadas en reports/figures/ con nombre en inglés.
+En la sustentación debo mostrar 2 o 3 visualizaciones clave.
+Mis 13 figuras:
+1. pm25_distribution_latest_year.png: histograma del PM2.5 entre 60 países en 2023, con líneas de media y mediana
+2. ev_sales_distribution_latest_year.png: histograma de ventas de EV en 2023, eje X logarítmico
+3. wa_ev_share_by_year.png: barras del % de EV en Washington 2017-2025
+4. us_pm25_by_year.png: líneas del PM2.5 de EE. UU. 2017-2023
+5. wa_county_ev_share_boxplot.png: boxplot del % de EV en 39 condados
+6. countries_by_region.png: barras horizontales de países por región
+7. countries_by_income_group.png: barras de países por grupo de ingreso
+8. ev_sales_pm25_trend.png: líneas con dos ejes, ventas de EV y PM2.5 promedio, 32 países 2012-2023
+9. ev_growth_vs_pm25_change_scatter.png: dispersión del crecimiento de ventas vs. cambio del PM2.5, Spearman 0,085
+10. pm25_by_income_group_boxplot.png: boxplot del PM2.5 por grupo de ingreso en 2023
+11. wa_ev_share_vs_us_pm25.png: líneas con dos ejes, % de EV en Washington vs. PM2.5 de EE. UU., Pearson -0,523
+12. top10_counties_ev_share.png: barras horizontales de los 10 condados con mayor % de EV
+13. ev_cum_vs_pm25_2023_scatter.png: dispersión de ventas acumuladas (log) vs. PM2.5 en 2023 por grupo de ingreso, Spearman -0,442
+</contexto>
+
+<instruccion>
+1. Dame una lista de chequeo para que YO revise visualmente cada figura contra los requisitos de la guía.
+2. Propón 2 alternativas de selección de 3 figuras clave para la sustentación, explica qué historia cuenta cada selección y recomienda una.
+3. Señala qué figura de las de dos ejes Y podría confundir a la audiencia y cómo explicarla.
+</instruccion>
+
+<restricciones>
+- No inventes características de las figuras que no estén en la lista.
+- Respuesta breve: tablas cuando sea posible.
+</restricciones>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** abrí las 13 figuras en VS Code y las revisé una por una con la lista de chequeo: todas tienen título, ejes con etiqueta y unidad, leyenda cuando aplica y su interpretación en el notebook. Confirmé que hay 13 figuras de 6 tipos distintos, más del mínimo de 5 figuras y 3 tipos. De las 2 alternativas elegí la A (figuras 8, 13 y 10), porque usa 3 tipos de gráfico y lleva a la conclusión de que el ingreso confunde la relación; descarté la B porque la figura 11 solo tiene 7 años. Preparé la explicación de los dos ejes Y de la figura 8 para la sustentación.
 
 **Prompt 2:**
 
