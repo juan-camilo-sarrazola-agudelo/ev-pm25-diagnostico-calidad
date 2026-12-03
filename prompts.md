@@ -471,31 +471,101 @@ Una lista con el número de la sección y el texto listo para pegar.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida, descomposición o encadenamiento de prompts |
+| Objetivo del prompt | Responder las 5 subpreguntas con groupby, agg, pivot_table y correlaciones, y analizar valores atípicos |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, secciones 5.1 a 5.9; 6 figuras nuevas en `reports/figures/` |
 
 ```text
+<rol>
+Actúa como analista de datos senior que responde preguntas de negocio con análisis bivariado.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire. Pregunta: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
+En mi notebook ya tengo cargados country_year, wa_year y wa_county, además de FIGURES, ANIO_RECIENTE = 2023 y cy_reciente (country_year filtrado en 2023).
+En el análisis univariado encontré: ev_sales tiene sesgo muy fuerte (media 13 veces la mediana); us_pm25 solo tiene 7 años (2017-2023); el panel tiene 43 de 60 países de ingreso alto y ninguno de ingreso bajo.
+Estas son las subpreguntas que definimos en un prompt anterior:
+1. ¿Cómo han evolucionado en el tiempo las ventas de EV y el nivel promedio de PM2.5 a nivel mundial? (country_year: year, ev_sales, pm25)
+2. ¿Existe asociación entre el crecimiento de las ventas de EV y el cambio anual del PM2.5 en los países? (country_year: ev_sales_growth_pct, pm25_change)
+3. ¿Cómo varían el PM2.5 y la adopción acumulada de EV según el grupo de ingreso? (country_year: income_group, ev_sales_cum, pm25)
+4. En Washington, ¿la participación de EV aumentó al mismo tiempo que disminuyó el PM2.5 de EE. UU.? (wa_year: year, wa_pct_ev, us_pm25)
+5. ¿Qué condados de Washington concentran la mayor proporción de EV? (wa_county: county, history_pct_ev, registered_evs, bev_share_pct)
+</contexto>
+
+<instruccion>
+Genera el código que responde cada subpregunta:
+- Subpregunta 1: groupby por año y gráfico de líneas con dos ejes Y. Ten en cuenta que no todos los países tienen dato en todos los años; explica cómo lo manejas.
+- Subpregunta 2: correlación de Spearman, diagrama de dispersión y detección de valores atípicos con el método IQR; muestra cómo cambia la correlación con y sin atípicos.
+- Subpregunta 3: agg por income_group, boxplot de pm25 por income_group (2023) y una pivot_table de la mediana de pm25 por income_group en 2015, 2019 y 2023.
+- Subpregunta 4: gráfico de líneas con dos ejes Y y correlaciones de Pearson y Spearman con los 7 años completos.
+- Subpregunta 5: los 10 condados con mayor history_pct_ev en barras horizontales.
+Además, un diagrama de dispersión entre países en 2023 de ev_sales_cum (eje X en escala logarítmica) contra pm25, con su correlación de Spearman.
+</instruccion>
+
+<restricciones>
+- Usa solo pandas, matplotlib y seaborn. scipy NO está instalado: calcula Spearman con DataFrame.corr(method="spearman"), nunca con Series.corr(method="spearman").
+- Cada gráfica con título, ejes con etiqueta y unidad, leyenda cuando aplique, y guardada en FIGURES con nombre en inglés.
+- No modifiques los DataFrames originales.
+- No escribas interpretaciones con cifras: después de cada resultado deja una celda Markdown con "Interpretación: pendiente".
+- No afirmes causalidad en comentarios ni títulos.
+</restricciones>
+
+<formato>
+Una celda de código por resultado, con comentarios en español y su encabezado Markdown (5.1, 5.2, ...).
+Al final, una tabla con: subpregunta, sección del notebook, técnica usada (groupby, agg, pivot_table, corr) y figura .png.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté el notebook completo con `jupyter nbconvert --execute` en el `.venv`, sin errores, y se generaron 6 figuras nuevas. Revisé en la documentación de pandas que `DataFrame.corr(method="spearman")` no necesita scipy; por eso lo puse como restricción, ya que en la EV07 tuve ese error con `Series.corr`. Acepté el subpanel balanceado de la subpregunta 1 (32 países con datos en todos los años 2012-2023), porque el panel completo pasa de 19 países en 2010 a 60 en 2023 y la suma de ventas habría subido solo por la entrada de países nuevos. En la `pivot_table` de la 5.6 detecté que el grupo de ingreso medio bajo tiene 1 solo país en 2015 y 2019, así que su variación no es comparable; lo dejé documentado en la interpretación.
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Refinamiento iterativo, autoverificación o crítica, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Redactar las interpretaciones del análisis bivariado con mis resultados reales e identificar sus puntos débiles (tamaño de muestra, variables de confusión, frases que suenen a causalidad) |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, celdas "Interpretación" de las secciones 5.1 a 5.9 |
 
 ```text
+<contexto>
+Ya ejecuté el código del análisis bivariado. Necesito reemplazar las 9 celdas "Interpretación: pendiente" (secciones 5.1 a 5.9) con interpretaciones basadas en mis resultados reales, con el mismo formato que usamos en el análisis univariado: máximo 3 oraciones, qué muestra el dato y por qué importa para la pregunta.
+</contexto>
 
+<resultados_reales>
+5.1 Países con dato por año en el panel completo: 19 en 2010 hasta 60 en 2023. Subpanel balanceado: 32 países con dato en todos los años 2012-2023. Ventas de EV (suma): 117.887 en 2012; 2.911.670 en 2020; 13.385.980 en 2023. PM2.5 promedio: 17,71 µg/m³ en 2012; 15,05 en 2020; 15,37 en 2023.
+5.2 Observaciones país-año: 581. Atípicos IQR: 92 (15,8 %). Límites IQR del crecimiento de ventas: -176,44 % a 348,83 %. Límites IQR del cambio de PM2.5: -3,28 a 2,84 µg/m³. Spearman con todos los datos: 0,085; sin atípicos: 0,041. Crecimiento más extremo: Singapur 2017 (33.900 %).
+5.3 Diagrama de dispersión de la 5.2 con los atípicos en rojo y el eje X en escala symlog.
+5.4 En 2023: ingreso medio bajo (5 países) PM2.5 mediana 32,77 µg/m³ y mediana de EV acumulados 9.960; ingreso medio alto (12 países) 22,85 µg/m³ y 37.353; ingreso alto (43 países) 10,08 µg/m³ y 88.570.
+5.5 Boxplot del PM2.5 por grupo de ingreso en 2023.
+5.6 Mediana del PM2.5 en 2015 / 2019 / 2023: ingreso medio bajo 51,44 / 53,60 / 32,77 (con 1 / 1 / 5 países); ingreso medio alto 24,40 / 23,96 / 22,85 (8 / 11 / 12 países); ingreso alto 12,31 / 11,05 / 10,08 (38 / 43 / 43 países).
+5.7 Washington 2017-2023 (n = 7): Pearson -0,523; Spearman -0,357 entre wa_pct_ev y us_pm25.
+5.8 Top 3 condados por proporción de EV: King 9,16 % (143.976 EV), San Juan 6,94 % (1.387 EV), Snohomish 5,72 % (37.803 EV). El décimo es Pierce con 3,78 %. Mediana de los 39 condados: 2,05 %. En el top 10, el porcentaje de eléctricos de batería va de 74,61 % a 84,35 %.
+5.9 Spearman entre ev_sales_cum y pm25 entre los 60 países en 2023: -0,442.
+</resultados_reales>
+
+<instruccion>
+Redacta las 9 interpretaciones (5.1 a 5.9).
+</instruccion>
+
+<restricciones>
+- Usa SOLO las cifras de <resultados_reales>; si calculas una cifra nueva (por ejemplo, cuántas veces crecieron las ventas), muestra la operación entre paréntesis.
+- No afirmes causalidad: habla de asociación.
+- Coma decimal y unidades del diccionario.
+- Si un resultado tiene pocos datos o puede estar afectado por la composición de los grupos, dilo.
+</restricciones>
+
+<autoverificacion>
+Después de las 9 interpretaciones, revisa tus propias conclusiones y lista: (1) qué resultados son débiles por tamaño de muestra, (2) si alguna asociación podría explicarse por una tercera variable presente en mis datos, y (3) qué frase de tus interpretaciones podría malinterpretarse como causalidad.
+</autoverificacion>
+
+<formato>
+Lista numerada 5.1 a 5.9 con el texto listo para pegar, empezando cada uno con "**Interpretación:**". Luego la autoverificación en una lista corta.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** comparé cada cifra de las 9 interpretaciones con la salida del notebook y todas coinciden. Comprobé las operaciones que hizo la IA: 13.385.980 / 117.887 = 113,5; 2,34 / 17,71 = 13,2 %; 13.385.980 / 2.911.670 = 4,6; 88.570 / 9.960 = 8,9; 9,16 / 2,05 = 4,5. La autoverificación señaló que el grupo de ingreso puede explicar parte de la correlación de −0,442 de la 5.9, porque los países de ingreso alto tienen a la vez más EV y menos PM2.5; esa variable de confusión la llevo a las limitaciones del informe. También señaló que la 5.7 (n = 7) y el grupo de ingreso medio bajo son resultados débiles por tamaño de muestra.
 
 **Prompt 3:**
 
