@@ -92,42 +92,49 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 *Usa la IA para revisar la pregunta analítica de la EV02 y dividirla en 3 a 5 subpreguntas que se puedan responder con tu dataset.*
 
-> **Ejemplo de registro (bórralo y reemplázalo por el tuyo)**
->
-> | Campo | Registro |
-> |---|---|
-> | Herramienta y versión | Claude (Sonnet) |
-> | Técnica(s) de prompting | Rol, contexto estructurado, formato de salida, restricciones |
-> | Objetivo del prompt | Dividir la pregunta analítica en subpreguntas medibles con mis columnas |
-> | Evidencia del resultado | Sección 3 de `reports/analytical_report.md`, commit `a1b2c3d` |
->
-> ```text
-> Actúa como analista de datos senior. Mi proyecto analiza la deserción escolar en Colombia.
-> Pregunta analítica: ¿Qué factores se asocian con la tasa de deserción en educación media
-> por departamento entre 2018 y 2023?
-> Mi dataset tiene estas columnas: departamento (texto), anio (entero), tasa_desercion (decimal),
-> matricula_total (entero), zona (urbana/rural), cobertura_neta (decimal).
-> Propón entre 3 y 5 subpreguntas que se puedan responder SOLO con estas columnas.
-> Para cada una indica: las columnas que usa, la operación de Pandas sugerida y el tipo de gráfico.
-> Responde en una tabla.
-> ```
->
-> **Verificación y ajustes:** descarté una subpregunta sobre ingresos de los hogares porque esa columna no existe en mi dataset. Cambié el gráfico sugerido para la evolución anual de barras a líneas, según la tabla de la EV08.
-
 **Prompt 1:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Dividir la pregunta analítica en 3 a 5 subpreguntas que se puedan responder con las columnas de mis datasets procesados |
+| Evidencia del resultado | `docs/subpreguntas.md`; sección 3 de `reports/analytical_report.md` (pendiente) |
 
 ```text
+<rol>
+Actúa como analista de datos senior que asesora a un aprendiz del SENA.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire.
+Pregunta analítica: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
+Tipo de análisis: [descriptivo o diagnóstico, el que definiste en la EV02]
+
+Mis datasets procesados y sus columnas:
+1. country_year_ev_pm25.csv: country, iso3, region, income_group, year, ev_sales, ev_sales_cum, ev_sales_growth_pct, pm25, pm25_change
+2. wa_year_ev_us_pm25.csv: year, bev, phev, wa_ev_total, wa_total_vehicles, wa_pct_ev, pct_bev_of_ev, us_pm25
+3. wa_county_ev_profile.csv: county, registered_evs, bev_share_pct, avg_range_miles, avg_model_year, cities, history_ev_total, history_total_vehicles, history_pct_ev, diff_vs_history_pct
+4. ev_history_wa_clean.csv: date, county, state, primary_use, bev, phev, ev_total, non_ev_total, total_vehicles, pct_ev, year, month
+</contexto>
+
+<instruccion>
+Propón entre 3 y 5 subpreguntas que ayuden a responder la pregunta analítica.
+</instruccion>
+
+<restricciones>
+- Usa SOLO las columnas listadas; no inventes variables.
+- No plantees subpreguntas que afirmen causalidad: con estos datos solo puedo hablar de asociación.
+- Cada subpregunta debe poder responderse con Pandas y Matplotlib o Seaborn.
+</restricciones>
+
+<formato>
+Tabla con 5 columnas: subpregunta, dataset, columnas que usa, operación de Pandas sugerida, tipo de gráfico.
+Debajo, en 2 líneas, explica por qué ese conjunto de subpreguntas cubre la pregunta principal.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** comparé cada columna propuesta con los encabezados reales de mis CSV (`head -3` en Git Bash) y todas existen. Olvidé llenar el tipo de análisis en el prompt; mi análisis es descriptivo-diagnóstico, según la EV02. Acepté las 5 subpreguntas, con estos ajustes: en la subpregunta 4 anoté como limitación que `us_pm25` es el promedio de todo EE. UU. y no solo de Washington; en la subpregunta 2 mantuve la correlación de Spearman porque `ev_sales_growth_pct` puede tener valores extremos; la subpregunta 5 la dejé como contexto de adopción, porque no usa PM2.5.
 
 **Prompt 2:**
 
@@ -169,16 +176,54 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida, autoverificación o crítica |
+| Objetivo del prompt | Construir el diccionario de datos de los 3 datasets procesados y revisar el significado de los valores nulos |
+| Evidencia del resultado | `docs/data_dictionary.md`; sección 4 de `reports/analytical_report.md` (pendiente) |
 
 ```text
+<rol>
+Actúa como analista de datos senior que documenta datasets para un informe técnico.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire. Pregunta: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
+Uso Pandas 3.1, por eso las columnas de texto aparecen como "str" y no como "object".
+Esta es la salida real de df.shape, df.dtypes y df.isna().sum() de mis 3 datasets procesados:
+</contexto>
+
+<salida_pandas>
+==== country_year_ev_pm25.csv | filas, columnas: (641, 10)
+country str | iso3 str | region str | income_group str | year int64 | ev_sales int64 | ev_sales_cum int64 | ev_sales_growth_pct float64 (60 nulos) | pm25 float64 | pm25_change float64 (60 nulos)
+
+==== wa_year_ev_us_pm25.csv | filas, columnas: (9, 8)
+year int64 | bev int64 | phev int64 | wa_ev_total int64 | wa_total_vehicles int64 | wa_pct_ev float64 | pct_bev_of_ev float64 | us_pm25 float64 (2 nulos)
+
+==== wa_county_ev_profile.csv | filas, columnas: (39, 10)
+county str | registered_evs int64 | bev_share_pct float64 | avg_range_miles float64 | avg_model_year float64 | cities int64 | history_ev_total int64 | history_total_vehicles int64 | history_pct_ev float64 | diff_vs_history_pct float64
+</salida_pandas>
+
+<instruccion>
+Construye el diccionario de datos de los 3 datasets.
+</instruccion>
+
+<restricciones>
+- Copia el tipo en Pandas exactamente como aparece en la salida; no lo cambies.
+- El tipo de variable estadística debe ser solo uno de estos: nominal, ordinal, discreta o continua.
+- Si no puedes confirmar la unidad de una columna solo con su nombre, escribe "por confirmar" en vez de inventarla.
+- No agregues columnas que no estén en la salida.
+</restricciones>
+
+<formato>
+Una tabla en Markdown por dataset, con 5 columnas: variable, descripción, tipo en Pandas, tipo de variable estadística, unidad.
+</formato>
+
+<autoverificacion>
+Al final, revisa tu propia respuesta y haz una lista de: (1) las unidades que marcaste "por confirmar" o de las que no estás seguro, y (2) qué podrían significar los nulos de cada dataset y si conviene imputarlos o no.
+</autoverificacion>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** antes del prompt ejecuté `df.dtypes`, `df.isna().sum()` y `df.duplicated().sum()` en Git Bash para que la IA trabajara con los tipos reales. Comparé cada tipo de la respuesta con esa salida y todos coinciden. Comprobé con filas de ejemplo que `pm25_change` es una diferencia absoluta (55,89 − 64,14 = −8,25) y que `ev_sales_growth_pct` es un porcentaje. Confirmé con Pandas que los 60 nulos de `country_year_ev_pm25` son el primer año de cada uno de los 60 países (panel 2010–2023), y que los 2 nulos de `us_pm25` son los años 2024 y 2025; ninguno se imputa. Quité las notas "por confirmar" del diccionario final porque µg/m³ es la unidad del indicador de PM2.5 de mi fuente (EV03).
 
 **Prompt 2:**
 
@@ -220,16 +265,51 @@ Pega aquí el prompt completo, tal como lo escribiste.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida, cadena de pensamiento (paso a paso) |
+| Objetivo del prompt | Generar las celdas que cargan los 3 datasets con rutas relativas y validan shape, dtypes e info() frente al diccionario de datos |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, sección "Momento 3" (celdas 3.1 a 3.5) |
 
 ```text
+<rol>
+Actúa como analista de datos senior que revisa notebooks de aprendices del SENA.
+</rol>
 
+<contexto>
+Estoy creando notebooks/analytical_report.ipynb para mi proyecto "Vehículos eléctricos y calidad del aire".
+Estructura del repositorio: el notebook está en notebooks/ y los datos en data/processed/.
+Uso Python 3.14, Pandas 3.1, Matplotlib 3.11 y Seaborn 0.13.
+Voy a cargar 3 archivos:
+- country_year_ev_pm25.csv: 641 filas, 10 columnas
+- wa_year_ev_us_pm25.csv: 9 filas, 8 columnas
+- wa_county_ev_profile.csv: 39 filas, 10 columnas
+Mi diccionario de datos está en docs/data_dictionary.md.
+</contexto>
+
+<instruccion>
+Genera el código de las primeras celdas del notebook, paso a paso:
+1. Importar librerías.
+2. Definir rutas relativas a la carpeta del proyecto.
+3. Cargar los 3 CSV.
+4. Validar la carga mostrando shape, dtypes e info() de cada uno.
+5. Comprobar automáticamente que el número de filas y columnas coincide con mi diccionario.
+</instruccion>
+
+<restricciones>
+- Usa solo pandas, matplotlib, seaborn y pathlib.
+- No uses rutas absolutas de mi computador.
+- No modifiques ni limpies los datos; solo cargarlos y validarlos.
+- Si la validación falla, que el código muestre un mensaje claro en español.
+</restricciones>
+
+<formato>
+Una celda de código por paso, con comentarios en español.
+Antes de cada celda, indica el encabezado Markdown que debo poner encima.
+Al final, explica en 3 líneas por qué conviene usar rutas relativas.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté el notebook completo con `jupyter nbconvert --execute` dentro del entorno `.venv`, sin errores. La celda 3.5 confirmó que los 3 datasets coinciden con el diccionario de datos en filas, columnas y nombres de columnas: (641, 10), (9, 8) y (39, 10). Comprobé que las rutas son relativas: la salida muestra `data\processed` y no la ruta completa de mi computador. Al pegar las celdas a mano en VS Code quedaron en desorden (una celda de código quedó como Markdown y la portada quedó al final), así que generé el notebook con un script de `nbformat` para dejar las celdas en el orden correcto. Agregué los encabezados de los Momentos 4, 5 y 6 para la estructura que pide la guía.
 
 **Prompt 2:**
 
