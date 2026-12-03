@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Aprendiz** | Juan Camilo Sarrazola Agudelo |
-| **Ficha** | 3169902 |
+| **Ficha** | 3169901 |
 | **Centro** | SENA, Centro de Tecnología de la Manufactura Avanzada (CTMA) |
 | **Instructor** | Carlos Navia |
 | **Evidencia** | GA1-220501094-01-AA1-EV09 |
