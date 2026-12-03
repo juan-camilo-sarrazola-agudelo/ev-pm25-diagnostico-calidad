@@ -1,4 +1,4 @@
-# Vehículos eléctricos y calidad del aire · Calidad y preparación de datos
+# Vehículos eléctricos y calidad del aire
 
 Aprendiz: Juan Camilo Sarrazola Agudelo · Ficha 3169901 · SENA
 
@@ -6,35 +6,64 @@ Aprendiz: Juan Camilo Sarrazola Agudelo · Ficha 3169901 · SENA
 |---|---|
 | **GA1-220501094-01-AA1-EV05** – Diagnosticar la calidad de datos | `notebooks/data_quality.ipynb` y `reports/data_quality.md` |
 | **GA1-220501094-01-AA1-EV07** – Preparación, limpieza y estructuración de datos con Pandas | `notebooks/data_preparation.ipynb` y `data/processed/` |
+| **GA1-220501094-01-AA1-EV09** – Proyecto final: informe analítico con apoyo de IA | `notebooks/analytical_report.ipynb`, `reports/analytical_report.md` y `.pdf`, `reports/figures/` y [`prompts.md`](prompts.md) |
 
 ## Descripción y propósito
 
 Proyecto de ciencia de datos que revisa con datos abiertos si el crecimiento de los vehículos eléctricos se
 relaciona con una baja del material particulado fino (PM2.5). En la EV05 se hizo el **diagnóstico de calidad** de los
-datasets. En la EV07 se **limpian, analizan y combinan** para obtener datos confiables y listos para las siguientes
-etapas.
+datasets. En la EV07 se **limpiaron, analizaron y combinaron** para obtener datos confiables. En la EV09 se hizo el
+**análisis descriptivo y visual** para responder la pregunta, con apoyo de inteligencia artificial documentado en la
+bitácora de prompts.
 
-**Pregunta analítica:** ¿El aumento de vehículos eléctricos en las ciudades se relaciona con una baja del PM2.5 (µg/m³) entre 2021 y 2025?
+**Pregunta analítica (EV02):** ¿El aumento de vehículos eléctricos en las ciudades se relaciona con una baja del PM2.5 (µg/m³) entre 2021 y 2025?
+
+**Pregunta respondida en la EV09:** ¿El aumento de carros eléctricos ayuda a reducir el PM2.5? Se amplió el período a
+2010-2023 porque el PM2.5 por país solo está disponible hasta 2023 y un período más largo permite ver la tendencia.
+Tipo de análisis: descriptivo-diagnóstico.
+
+## Resultados principales (EV09)
+
+**Respuesta:** con estos datos **no se puede afirmar** que el aumento de los vehículos eléctricos reduzca el PM2.5.
+
+- Entre 2012 y 2023, en 32 países con datos completos, las ventas de EV se multiplicaron por 113,5 y el PM2.5 promedio
+  bajó un 13,2 % (de 17,71 a 15,37 µg/m³).
+- Entre países, en 2023, más EV acumulados se asocia con menos PM2.5 (Spearman −0,442), pero los países con más EV
+  son también los de mayor ingreso, que tienen menos PM2.5: el ingreso es una variable de confusión.
+- De un año a otro no hay asociación entre el crecimiento de las ventas y el cambio del PM2.5 (Spearman 0,085).
+
+![Ventas de EV y PM2.5 promedio, 32 países 2012-2023](reports/figures/ev_sales_pm25_trend.png)
+
+![Ventas acumuladas de EV vs. PM2.5 entre países, 2023](reports/figures/ev_cum_vs_pm25_2023_scatter.png)
+
+Informe completo: [reports/analytical_report.md](reports/analytical_report.md) · [PDF](reports/analytical_report.pdf)
 
 ## Estructura
-
-```
 ev-pm25-diagnostico-calidad/
 ├── README.md
+├── prompts.md ← bitácora de prompts de IA (EV09)
 ├── .gitignore
 ├── requirements.txt
 │
 ├── data/
-│   ├── raw/                          ← CSV originales sin modificar (no se suben a GitHub)
-│   └── processed/                    ← datasets limpios y tablas estructuradas (EV07)
+│ ├── raw/ ← CSV originales sin modificar (no se suben a GitHub)
+│ └── processed/ ← datasets limpios y tablas estructuradas (EV07)
+│
+├── docs/
+│ ├── ai_conversations/ ← conversaciones completas con IA (opcional)
+│ ├── data_dictionary.md ← diccionario de datos (EV09)
+│ └── subpreguntas.md ← subpreguntas del análisis (EV09)
 │
 ├── notebooks/
-│   ├── data_quality.ipynb            ← diagnóstico de calidad (EV05)
-│   └── data_preparation.ipynb        ← limpieza, análisis y estructuración (EV07)
+│ ├── data_quality.ipynb ← diagnóstico de calidad (EV05)
+│ ├── data_preparation.ipynb ← limpieza, análisis y estructuración (EV07)
+│ └── analytical_report.ipynb ← análisis univariado, bivariado y hallazgos (EV09)
 │
 └── reports/
-    └── data_quality.md               ← informe técnico del diagnóstico (lo genera data_quality.ipynb)
-```
+├── data_quality.md ← informe técnico del diagnóstico (EV05)
+├── analytical_report.md ← informe analítico (EV09)
+├── analytical_report.pdf ← informe analítico en PDF (EV09)
+└── figures/ ← 13 figuras del informe (EV09)
 
 ## Datasets originales (`data/raw/`)
 
@@ -108,21 +137,46 @@ artificial. El paso siguiente es incorporar PM2.5 por condado (EPA AirData).
 | `wa_year_ev_us_pm25.csv` | **Serie anual de WA** con el PM2.5 de EE. UU. | 9 |
 | `indicators.csv` | Indicadores I1–I5 | 5 |
 
+## Análisis e informe (EV09)
+
+`notebooks/analytical_report.ipynb` usa solo los datasets procesados (no necesita `data/raw/`):
+
+| Momento del notebook | Contenido |
+|---|---|
+| 3. Carga y validación | Rutas relativas, `shape`, `dtypes`, `info()` y comprobación automática contra el diccionario de datos |
+| 4. Análisis univariado | Medidas de tendencia central y dispersión, frecuencias y 7 figuras |
+| 5. Análisis bivariado | `groupby`, `agg`, `pivot_table`, correlaciones de Spearman y Pearson, atípicos con IQR y 6 figuras |
+| 6. Hallazgos | Respuesta a la pregunta, 4 hallazgos, 4 recomendaciones y limitaciones |
+
+El indicador I5 de la EV07 (Spearman 0,39) compara un solo cambio por país entre 2021 y 2023; el análisis de la EV09
+(Spearman 0,085) compara cada año contra el anterior en 581 observaciones país-año. Ambos llevan a la misma conclusión:
+no hay evidencia de que más vehículos eléctricos impliquen una mayor baja del PM2.5.
+
 ## Cómo ejecutar
 
 ```bash
 git clone https://github.com/juan-camilo-sarrazola-agudelo/ev-pm25-diagnostico-calidad.git
 cd ev-pm25-diagnostico-calidad
-python -m venv .venv
+python -m venv .venv                 # en Windows, si "python" abre la Microsoft Store: py -m venv .venv
 source .venv/Scripts/activate        # PowerShell: .\.venv\Scripts\Activate.ps1 · macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
-# copie los CSV en data/raw/ (ver Datasets originales)
-jupyter nbconvert --to notebook --execute --inplace notebooks/data_quality.ipynb       # EV05: diagnóstico e informe
-jupyter nbconvert --to notebook --execute --inplace notebooks/data_preparation.ipynb   # EV07: genera data/processed/
+
+# EV09: análisis e informe (solo usa data/processed/, que sí está en el repositorio)
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/analytical_report.ipynb
+
+# EV05 y EV07: requieren los CSV originales en data/raw/ (ver Datasets originales)
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/data_quality.ipynb       # EV05: diagnóstico e informe
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/data_preparation.ipynb   # EV07: genera data/processed/
 ```
 
-También puede abrir los notebooks con `jupyter lab` y usar **Run All**. `data_preparation.ipynb` se detiene con un
-`AssertionError` si alguna validación no se cumple.
+También puede abrir los notebooks con `jupyter lab` o VS Code y usar **Run All** (en VS Code, seleccione el kernel del
+entorno `.venv`). `data_preparation.ipynb` se detiene con un `AssertionError` si alguna validación no se cumple.
+
+## Uso de inteligencia artificial
+
+La EV09 se desarrolló con apoyo del asistente Claude (Anthropic, modelo Opus 5.5) en los 11 apartados del proyecto.
+Cada prompt, la técnica aplicada, la evidencia del resultado y la verificación están en la bitácora
+[`prompts.md`](prompts.md).
 
 ## Ramas y versiones
 
@@ -136,6 +190,7 @@ También puede abrir los notebooks con `jupyter lab` y usar **Run All**. `data_p
 | `docs/informe-readme` | Informe técnico y README |
 | `release/v1.0` | Paso de `develop` a `main` (EV05) |
 | `feature/project-data-preparation` | Limpieza, análisis y estructuración de datos (EV07) |
+| `feature/analytical-report` | Análisis, figuras, informe analítico y bitácora de prompts (EV09) |
 
 | Tag | Contenido |
 |---|---|
@@ -145,3 +200,4 @@ También puede abrir los notebooks con `jupyter lab` y usar **Run All**. `data_p
 | `v0.4` | Notebook de diagnóstico ejecutado |
 | `v0.5` | Informe técnico y README |
 | `v1.0` | Entrega EV05 en `main` |
+| `v1.0.0` | Entrega final EV09: informe analítico |
