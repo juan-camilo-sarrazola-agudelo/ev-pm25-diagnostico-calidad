@@ -22,7 +22,7 @@
 | Campo | Registro |
 |---|---|
 | Aprendiz | Juan Camilo Sarrazola Agudelo |
-| Ficha | 3169902 |
+| Ficha | 3169901 |
 | Nombre del proyecto | Vehículos eléctricos y calidad del aire: ¿el aumento de carros eléctricos ayuda a reducir el PM2.5? |
 | Pregunta analítica | ¿El aumento de carros eléctricos ayuda a reducir el PM2.5? |
 | URL del repositorio | https://github.com/juan-camilo-sarrazola-agudelo/ev-pm25-diagnostico-calidad |
@@ -140,31 +140,45 @@ Debajo, en 2 líneas, explica por qué ese conjunto de subpreguntas cubre la pre
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5, en una conversación nueva |
+| Técnica(s) de prompting | Zero-shot |
+| Objetivo del prompt | Ejercicio del Momento 1: obtener el código de la media de una columna sin dar ningún contexto, para compararlo con un prompt mejorado |
+| Evidencia del resultado | Comparación con el Prompt 3 de este apartado |
 
 ```text
-
+Dame el código para calcular la media de una columna.
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** la respuesta usó nombres genéricos (`df`, `"nombre_columna"`, `"datos.csv"`) y no se podía ejecutar sobre mi proyecto sin cambiarla. Además ofreció varias opciones que no pedí. Detecté que mencionaba `"guarderia"` y `"nivel_estres"`: la IA tomó contexto de la memoria de mi cuenta (otro proyecto) y no de mi proyecto de vehículos eléctricos. Esto muestra que, sin contexto explícito, la IA rellena con supuestos. Descarté esta respuesta.
 
 **Prompt 3:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5, en una conversación nueva |
+| Técnica(s) de prompting | Refinamiento iterativo, rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Mejorar el Prompt 2 agregando rol, contexto (nombres y tipos de mis columnas), restricciones y formato, y comparar las respuestas |
+| Evidencia del resultado | Código ejecutado en Git Bash: media del PM2.5 en 2023 = 16,57 µg/m³, igual a la Tabla 1 de `reports/analytical_report.md` |
 
 ```text
-
+<rol>
+Eres un analista de datos senior que enseña Python a aprendices.
+</rol>
+<contexto>
+Mi proyecto analiza vehículos eléctricos y calidad del aire. Mi DataFrame se llama country_year y tiene estas columnas: country (str), year (int64), ev_sales (int64), pm25 (float64), pm25_change (float64, con nulos en el primer año de cada país).
+</contexto>
+<instruccion>
+Escribe el código que calcula la media de la columna pm25 solo para el año 2023.
+</instruccion>
+<restricciones>
+Usa solo Pandas. No uses bucles for. Explica cómo se manejan los valores nulos.
+</restricciones>
+<formato>
+Bloque de código comentado en español y, debajo, una explicación de 2 líneas.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté el código sin cambios sobre `data/processed/country_year_ev_pm25.csv`: imprimió "60 de 60" países y una media de 16,57 µg/m³, que coincide con la Tabla 1 del informe. Diferencias frente al Prompt 2: (1) usó mis nombres reales (`country_year`, `pm25`, `year`) y funcionó sin modificarlo; (2) filtró el año 2023 con `.loc`; (3) explicó que `mean(skipna=True)` ignora los nulos y además contó cuántos valores entraron al cálculo. Conclusión: el contexto explícito (nombres y tipos de columnas) fue lo que más cambió la calidad de la respuesta.
 
 ---
 
@@ -225,36 +239,6 @@ Al final, revisa tu propia respuesta y haz una lista de: (1) las unidades que ma
 
 **Verificación y ajustes:** antes del prompt ejecuté `df.dtypes`, `df.isna().sum()` y `df.duplicated().sum()` en Git Bash para que la IA trabajara con los tipos reales. Comparé cada tipo de la respuesta con esa salida y todos coinciden. Comprobé con filas de ejemplo que `pm25_change` es una diferencia absoluta (55,89 − 64,14 = −8,25) y que `ev_sales_growth_pct` es un porcentaje. Confirmé con Pandas que los 60 nulos de `country_year_ev_pm25` son el primer año de cada uno de los 60 países (panel 2010–2023), y que los 2 nulos de `us_pm25` son los años 2024 y 2025; ninguno se imputa. Quité las notas "por confirmar" del diccionario final porque µg/m³ es la unidad del indicador de PM2.5 de mi fuente (EV03).
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
 ---
 
 ## 3. Carga y validación de los datos
@@ -310,36 +294,6 @@ Al final, explica en 3 líneas por qué conviene usar rutas relativas.
 ```
 
 **Verificación y ajustes:** ejecuté el notebook completo con `jupyter nbconvert --execute` dentro del entorno `.venv`, sin errores. La celda 3.5 confirmó que los 3 datasets coinciden con el diccionario de datos en filas, columnas y nombres de columnas: (641, 10), (9, 8) y (39, 10). Comprobé que las rutas son relativas: la salida muestra `data\processed` y no la ruta completa de mi computador. Al pegar las celdas a mano en VS Code quedaron en desorden (una celda de código quedó como Markdown y la portada quedó al final), así que generé el notebook con un script de `nbformat` para dejar las celdas en el orden correcto. Agregué los encabezados de los Momentos 4, 5 y 6 para la estructura que pide la guía.
-
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
 
 ---
 
@@ -445,21 +399,6 @@ Una lista con el número de la sección y el texto listo para pegar.
 ```
 
 **Verificación y ajustes:** comparé cada cifra de las 9 interpretaciones con la salida real del notebook y todas coinciden. La única cifra que la IA calculó fue "la media es más de 13 veces la mediana" en la 4.4; la comprobé: 227.786 / 17.080 = 13,3. En la 4.5 la IA usó una frase neutral ("osciló entre") porque no le di los valores año por año; la revisé contra la gráfica de barras. Confirmé que ninguna interpretación afirma causalidad. Las inserté en el notebook con un script de `nbformat` que reemplaza solo las 9 celdas pendientes, en orden.
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
 
 ---
 
@@ -567,21 +506,6 @@ Lista numerada 5.1 a 5.9 con el texto listo para pegar, empezando cada uno con "
 
 **Verificación y ajustes:** comparé cada cifra de las 9 interpretaciones con la salida del notebook y todas coinciden. Comprobé las operaciones que hizo la IA: 13.385.980 / 117.887 = 113,5; 2,34 / 17,71 = 13,2 %; 13.385.980 / 2.911.670 = 4,6; 88.570 / 9.960 = 8,9; 9,16 / 2,05 = 4,5. La autoverificación señaló que el grupo de ingreso puede explicar parte de la correlación de −0,442 de la 5.9, porque los países de ingreso alto tienen a la vez más EV y menos PM2.5; esa variable de confusión la llevo a las limitaciones del informe. También señaló que la 5.7 (n = 7) y el grupo de ingreso medio bajo son resultados débiles por tamaño de muestra.
 
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
 ---
 
 ## 6. Visualización de datos
@@ -635,36 +559,6 @@ Mis 13 figuras:
 ```
 
 **Verificación y ajustes:** abrí las 13 figuras en VS Code y las revisé una por una con la lista de chequeo: todas tienen título, ejes con etiqueta y unidad, leyenda cuando aplica y su interpretación en el notebook. Confirmé que hay 13 figuras de 6 tipos distintos, más del mínimo de 5 figuras y 3 tipos. De las 2 alternativas elegí la A (figuras 8, 13 y 10), porque usa 3 tipos de gráfico y lleva a la conclusión de que el ingreso confunde la relación; descarté la B porque la figura 11 solo tiene 7 años. Preparé la explicación de los dos ejes Y de la figura 8 para la sustentación.
-
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
 
 ---
 
@@ -728,36 +622,6 @@ Markdown con encabezados numerados 6.1 a 6.5, listo para pegar en el notebook y 
 
 **Verificación y ajustes:** comparé cada cifra de las secciones 6.1 a 6.5 con las salidas del notebook (secciones 5.1 a 5.9) y todas coinciden. Comprobé que cada una de las 4 recomendaciones indica de qué hallazgo sale y que ninguna frase afirma causalidad. La respuesta a la pregunta es "no se puede afirmar", y estoy de acuerdo con ella porque la asociación entre países (−0,442) se confunde con el nivel de ingreso. Las limitaciones incluyen los sesgos que yo había detectado: el grupo de ingreso medio bajo con 1 solo país en 2015 y 2019, y el PM2.5 nacional en Washington.
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
 ---
 
 ## 8. Informe analítico
@@ -791,7 +655,7 @@ Debo entregar reports/analytical_report.md (y exportarlo a PDF con pandoc) con e
 9. Limitaciones y próximos pasos.
 10. Referencias en APA 7.ª.
 
-Datos de portada: Juan Camilo Sarrazola Agudelo, ficha 3169902, SENA CTMA, instructor Carlos Navia, evidencia GA1-220501094-01-AA1-EV09, fecha 3 de diciembre de 2026.
+Datos de portada: Juan Camilo Sarrazola Agudelo, ficha 3169901, SENA CTMA, instructor Carlos Navia, evidencia GA1-220501094-01-AA1-EV09, fecha 3 de diciembre de 2026.
 Ya tengo redactados y verificados: subpreguntas (docs/subpreguntas.md), diccionario de datos (docs/data_dictionary.md), las interpretaciones de las secciones 4.2 a 5.9 del notebook y las secciones 6.1 a 6.5 (respuesta, hallazgos, recomendaciones y limitaciones).
 Figuras en reports/figures/ (el informe está en reports/, así que la ruta relativa es figures/<archivo>.png).
 Fuentes de datos verificadas: Washington State Department of Licensing, Electric Vehicle Population Data y Electric Vehicle Population Size History By County (Data.gov, actualizados en 2026); International Energy Agency, Global EV Outlook 2025, procesado por Our World in Data; Banco Mundial, PM2.5 air pollution, mean annual exposure (micrograms per cubic meter), World Development Indicators, actualizado el 8 de octubre de 2026.
@@ -814,36 +678,6 @@ Al final, haz una lista de chequeo de los 10 apartados obligatorios y de los ele
 
 **Verificación y ajustes:** antes del prompt verifiqué que las 4 fuentes de datos existen: busqué las URL en mi README, comprobé los nombres en las páginas de Data.gov, del Banco Mundial y de Our World in Data, y saqué la fecha de actualización del Banco Mundial (8 de octubre de 2026) del encabezado del CSV descargado. La página del Banco Mundial confirmó que la unidad del PM2.5 es µg/m³. En Our World in Data los metadatos citaban el Global EV Outlook en dos ediciones (2025 en las columnas y 2026 en el gráfico); elegí la 2025 porque es la que aparece en las columnas de datos. Las referencias de pandas, Matplotlib y seaborn tienen DOI. Para que las cifras del informe fueran idénticas a las del notebook, lo armé con un script que copia las interpretaciones directamente del notebook en lugar de reescribirlas. El script confirmó 13 figuras, 4 tablas y un resumen ejecutivo de 169 palabras. Exporté a PDF con pandoc y Edge, y revisé en el PDF la portada, las figuras, las tablas y la sangría francesa de las referencias.
 
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
 ---
 
 ## 9. Versionamiento y documentación del repositorio
@@ -854,46 +688,47 @@ Al final, haz una lista de chequeo de los 10 apartados obligatorios y de los ele
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Actualizar el README con los resultados de la EV09 y obtener los comandos de Git para fusionar las ramas y crear la etiqueta v1.0.0 |
+| Evidencia del resultado | `README.md` (secciones "Resultados principales (EV09)", "Análisis e informe (EV09)" y "Ramas y versiones"); etiqueta `v1.0.0` |
 
 ```text
+<rol>
+Actúa como desarrollador senior que documenta repositorios de ciencia de datos y domina Git.
+</rol>
 
+<contexto>
+Proyecto final EV09: "Vehículos eléctricos y calidad del aire". Pregunta: ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
+Respuesta: no se puede afirmar que los EV reduzcan el PM2.5; hay asociación entre países (Spearman -0,442 en 2023) que se confunde con el nivel de ingreso, y año a año no hay asociación (Spearman 0,085).
+Archivos nuevos de esta evidencia: notebooks/analytical_report.ipynb, reports/analytical_report.md, reports/analytical_report.pdf, reports/figures/ (13 figuras), docs/data_dictionary.md, docs/subpreguntas.md, prompts.md.
+Figuras clave: reports/figures/ev_sales_pm25_trend.png y reports/figures/ev_cum_vs_pm25_2023_scatter.png.
+Entorno: Python 3.14 con .venv; requirements.txt ya incluye pandas, matplotlib, seaborn y jupyter.
+Ramas: main, develop y feature/analytical-report (con 6 commits). Etiquetas existentes: v0.1 a v0.5, v1.0 y v1.0.2. La guía exige crear v1.0.0 como versión final.
+</contexto>
+
+<readme_actual>
+PEGA AQUÍ
+</readme_actual>
+
+<instruccion>
+1. Actualiza el README conservando lo útil del actual (tabla de fuentes e instrucciones del entorno) y agregando: descripción y pregunta, resumen de resultados con las 2 figuras, estructura del repositorio, instrucciones para reproducir el análisis y enlace a prompts.md.
+2. Explícame paso a paso los comandos de Git para fusionar feature/analytical-report en develop, luego develop en main, y crear la etiqueta v1.0.0, teniendo en cuenta que ya existen v1.0 y v1.0.2.
+</instruccion>
+
+<restricciones>
+- No inventes resultados, archivos ni comandos que no correspondan a mi repositorio.
+- No incluyas rutas absolutas de mi computador.
+- Los enlaces del README deben ser relativos.
+</restricciones>
+
+<formato>
+1. El README completo en un solo bloque Markdown.
+2. Los comandos de Git en una tabla: comando, qué hace y qué debo ver.
+</formato>
 ```
 
-**Verificación y ajustes:**
-
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+**Verificación y ajustes:** olvidé reemplazar "PEGA AQUÍ" con mi README. La IA lo detectó y no inventó contenido: propuso conservar el README completo y agregar arriba lo de la EV09. Después le envié el README real, y con él generó una versión completa que conserva todas las secciones de la EV05 y la EV07 (fuentes, transformaciones, indicadores, datasets y ramas) y agrega lo de la EV09. Al comparar el README con la bitácora y el informe detecté que la ficha no coincidía (3169901 en el README y 3169902 en los demás archivos); confirmé que la correcta es 3169901, la corregí con `sed` en todos los archivos y regeneré el PDF. También quedaron documentadas dos diferencias que debo saber explicar: la pregunta de la EV02 (2021-2025) frente al período analizado en la EV09 (2010-2023), y el Spearman de 0,39 del indicador I5 frente al 0,085 de la EV09. Revisé la vista previa en VS Code: las 2 figuras se ven y los enlaces relativos abren los archivos correctos. La tabla de comandos de Git la verifiqué al ejecutar cada paso del merge y de la etiqueta.
 
 ---
 
@@ -905,46 +740,35 @@ Al final, haz una lista de chequeo de los 10 apartados obligatorios y de los ele
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Estructurar la sustentación de 10 minutos y practicar con preguntas difíciles del instructor sobre mi código, mis cifras y mis decisiones |
+| Evidencia del resultado | Guion de la sustentación (figuras 8, 13 y 10 del informe; ejemplo de bitácora del apartado 1, Prompts 2 y 3) |
 
 ```text
+<rol>
+Actúa como el instructor evaluador del SENA que va a calificar mi sustentación y quiere comprobar que entiendo mi propio proyecto, incluidas las partes hechas con IA.
+</rol>
 
+<contexto>
+Debo presentar en 8 a 10 minutos: el problema y la pregunta, los datos y su preparación, 2 o 3 visualizaciones clave, la respuesta y las recomendaciones, las limitaciones, y un ejemplo de mi bitácora (un prompt inicial, cómo lo refiné y cómo verifiqué el resultado).
+Mi respuesta: no se puede afirmar que los EV reduzcan el PM2.5. Las ventas crecieron 113,5 veces y el PM2.5 bajó 13,2 % (32 países, 2012-2023); entre países en 2023 hay Spearman -0,442, pero año a año es 0,085, y el ingreso se asocia con ambas variables (variable de confusión).
+Figuras clave: Figura 8 (líneas con dos ejes, ventas y PM2.5), Figura 13 (dispersión de EV acumulados vs. PM2.5 por ingreso) y Figura 10 (boxplot del PM2.5 por ingreso).
+Ejemplo de bitácora: prompt zero-shot "Dame el código para calcular la media de una columna" refinado con rol, contexto, restricciones y formato.
+</contexto>
+
+<instruccion>
+1. Propón una estructura de la presentación minuto a minuto (máximo 10 minutos).
+2. Hazme 8 preguntas difíciles, como las haría el instructor, sobre mi código, mis cifras y mis decisiones. No me des las respuestas: para cada pregunta dame solo una pista de qué debe contener una buena respuesta.
+</instruccion>
+
+<restricciones>
+- Las preguntas deben basarse en decisiones reales de mi proyecto: subpanel balanceado, año 2023, Spearman frente a Pearson, método IQR, escala logarítmica, rutas relativas y por qué el grupo de ingreso medio bajo de 2015 y 2019 no es comparable.
+- Formato: una tabla para la estructura y una lista numerada para las preguntas.
+</restricciones>
 ```
 
-**Verificación y ajustes:**
-
-**Prompt 2:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+**Verificación y ajustes:** pedí las preguntas sin respuestas para practicar por mi cuenta. Respondí las 8 preguntas sin ayuda de la IA y comprobé cada respuesta en el notebook o en el informe: la celda 5.1 (de 19 a 60 países por año), la celda 4.4 (alternativas de gráfico), la celda 5.2 (límites IQR y Spearman de 0,085 y 0,041), las Tablas 3 y 4, y la celda 3.2 (rutas relativas). Comprobé que la estructura propuesta suma 10 minutos y cubre todos los puntos que pide la guía para la sustentación.
 
 ---
 
@@ -956,46 +780,33 @@ Al final, haz una lista de chequeo de los 10 apartados obligatorios y de los ele
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Zero-shot, contexto estructurado (captura de pantalla con el mensaje de error) |
+| Objetivo del prompt | Resolver por qué el comando `python` no ejecutaba Pandas en Git Bash |
+| Evidencia del resultado | Entorno `.venv` recreado; notebook ejecutado sin errores (commit `de35675`) |
 
 ```text
-
+[Captura de pantalla de Git Bash, sin texto adicional. Mostraba el bucle de diagnóstico con `python -c "import pandas as pd ..."` y la salida repetida tres veces:
+"no se encontró Python; ejecutar sin argumentos para instalar desde el Microsoft Store o deshabilitar este acceso directo desde Configuración > Aplicaciones > Configuración avanzada de aplicaciones > Alias de ejecución de aplicaciones."]
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** la IA explicó que Windows tiene un alias falso llamado `python` que abre la Microsoft Store. Con `py --version` comprobé que sí tenía Python 3.14.3 y que el proyecto tenía un `.venv`. Al activarlo, `python` seguía fallando, porque el entorno estaba dañado: se había creado con una versión de Python que ya no existía. Lo recreé con `py -m venv .venv` e instalé `requirements.txt`. Después `import matplotlib` dio `ModuleNotFoundError`, porque `requirements.txt` no incluía matplotlib ni seaborn: los instalé con `pip` y luego los agregué a `requirements.txt`. Lo verifiqué con `python -c "import matplotlib; print(matplotlib.__version__)"` (3.11.2) y con seaborn (0.13.2).
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Zero-shot, contexto estructurado (dos capturas: salida correcta en Git Bash y error en VS Code) |
+| Objetivo del prompt | Entender por qué el notebook funcionaba desde Git Bash pero fallaba en VS Code con `ModuleNotFoundError: No module named 'matplotlib'` |
+| Evidencia del resultado | Kernel `.venv (Python 3.14.3)` seleccionado en VS Code; `grep -c "ModuleNotFoundError" notebooks/analytical_report.ipynb` = 0 |
 
 ```text
-
+asi vamos por un lado pero tengo un duda con el segunda imagen sale este error solo hay en restro sale todo la informacion hasta los graficos
+[Imagen 1: salida de Git Bash con los resultados del análisis univariado. Imagen 2: VS Code con la celda 3.1 en rojo: "ModuleNotFoundError: No module named 'matplotlib'" y el kernel "Python 3.14.3" arriba a la derecha.]
 ```
 
-**Verificación y ajustes:**
-
-**Prompt 3:**
-
-| Campo | Registro |
-|---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
-
-```text
-
-```
-
-**Verificación y ajustes:**
+**Verificación y ajustes:** la IA identificó que VS Code estaba usando el Python general de Windows (`AppData\Local\Python\pythoncore-3.14-64\python.exe`) y no el del proyecto. Los dos se llaman "Python 3.14.3", así que había que distinguirlos por la ruta. Con "Select Another Kernel → Python Environments" elegí `.venv\Scripts\python.exe`, reinicié el kernel y ejecuté "Run All" sin errores. Antes de guardar comprobé con `grep` que el notebook no tuviera el error grabado en sus salidas.
 
 ---
 
@@ -1007,46 +818,50 @@ Marca con una X las técnicas que aplicaste en cada apartado.
 
 | Apartado | Zero-shot | Few-shot | Rol | Contexto | Formato | Delimitadores | Restricciones | Paso a paso | Encadenamiento | Iterativo | Autoverificación | Alternativas |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1. Planteamiento | | | | | | | | | | | | |
-| 2. Diccionario de datos | | | | | | | | | | | | |
-| 3. Carga y validación | | | | | | | | | | | | |
-| 4. Análisis univariado | | | | | | | | | | | | |
-| 5. Análisis bivariado | | | | | | | | | | | | |
-| 6. Visualización | | | | | | | | | | | | |
-| 7. Hallazgos | | | | | | | | | | | | |
-| 8. Informe | | | | | | | | | | | | |
-| 9. Repositorio | | | | | | | | | | | | |
-| 10. Sustentación | | | | | | | | | | | | |
-| 11. Depuración | | | | | | | | | | | | |
+| 1. Planteamiento | X | | X | X | X | X | X | | | X | | |
+| 2. Diccionario de datos | | | X | X | X | X | X | | | | X | |
+| 3. Carga y validación | | | X | X | X | X | X | X | | | | |
+| 4. Análisis univariado | | X | X | X | X | X | X | | | X | | X |
+| 5. Análisis bivariado | | | X | X | X | X | X | | X | X | X | |
+| 6. Visualización | | | X | X | X | X | X | | | | X | X |
+| 7. Hallazgos | | X | X | X | X | X | X | X | | | | |
+| 8. Informe | | | X | X | | X | X | | X | | X | |
+| 9. Repositorio | | | X | X | X | X | X | | | | | |
+| 10. Sustentación | | | X | X | X | X | X | | | | | |
+| 11. Depuración | X | | | X | | | | | | | | |
+
+Total: las 12 técnicas del catálogo, aplicadas en al menos un apartado cada una.
 
 ### 12.2 Errores de la IA que detectaste
 
 | Apartado | Qué respondió mal la IA | Cómo lo detectaste | Cómo lo corregiste |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| 1. Planteamiento | En el prompt zero-shot, la IA usó nombres de columnas de otro proyecto mío (`guarderia`, `nivel_estres`) tomados de la memoria de mi cuenta, no de este proyecto | Leí la respuesta y vi columnas que no existen en mis datos | Descarté la respuesta y usé el prompt mejorado con mis nombres y tipos de columnas reales; el código funcionó y dio 16,57 |
+| 2, 3 y 11 | La IA dio comandos con `python` suponiendo que funcionaba, pero en Windows ese comando abría la Microsoft Store | Al ejecutar el comando salió "no se encontró Python" | Activé el `.venv`, lo recreé con `py -m venv .venv` e instalé las dependencias |
+| 8 y 9 | La IA usó la ficha 3169902 en la bitácora, el informe y el notebook, pero la correcta es 3169901 | Al comparar con mi README de la EV07 | Corregí la ficha con `sed` en todos los archivos y regeneré el PDF |
+| 4 y 6 | Algunos comandos de verificación de la IA esperaban un número distinto: `grep "pendiente"` dio 1 en vez de 0 y `grep "cadena de pensamiento"` dio 1 en vez de 2 | Al ejecutar los comandos y revisar qué línea encontraban | Entendí que `grep` también contaba la palabra "independientes" y que distingue mayúsculas; los resultados estaban bien |
 
 ### 12.3 Reflexión final
 
-Responde en un párrafo cada pregunta:
+1. **¿En qué apartados te ayudó más la IA y por qué?** Me ayudó más en la generación del código del análisis univariado y bivariado (apartados 4 y 5) y en la estructura del informe (apartado 8), porque eran las partes con más código y más texto. También me ayudó a resolver los errores del entorno: el `.venv` dañado y el kernel equivocado en VS Code. Sin embargo, en todos los casos tuve que ejecutar el código y comparar cada cifra con la salida del notebook antes de aceptarla.
 
-1. ¿En qué apartados te ayudó más la IA y por qué?
-2. ¿Qué técnica de prompting te dio mejores resultados? Da un ejemplo de cómo cambió la respuesta al aplicarla.
-3. ¿Qué decisiones del proyecto tomaste tú y no la IA?
-4. ¿Qué aprendiste sobre la forma de pedirle cosas a un asistente de IA?
+2. **¿Qué técnica de prompting te dio mejores resultados? Da un ejemplo.** El contexto estructurado, combinado con las restricciones. En el ejercicio del apartado 1, el prompt zero-shot "Dame el código para calcular la media de una columna" me dio un código genérico con columnas de otro proyecto. Al agregar el nombre del DataFrame, los nombres y tipos de mis columnas y la restricción de explicar los nulos, la respuesta funcionó sin cambios y dio 16,57, la misma cifra de mi informe. También fue muy útil darle mis resultados reales entre delimitadores (`<resultados_reales>`) para que no inventara cifras en las interpretaciones.
+
+3. **¿Qué decisiones del proyecto tomaste tú y no la IA?** La pregunta analítica y las fuentes de datos (EV02 y EV03), la limpieza de los datos (EV05 y EV07), aceptar o descartar las subpreguntas y los gráficos propuestos, elegir las 3 figuras clave para la sustentación, decidir no imputar los nulos, confirmar que la ficha correcta era 3169901 y aceptar la conclusión de que no se puede afirmar causalidad porque el ingreso es una variable de confusión.
+
+4. **¿Qué aprendiste sobre la forma de pedirle cosas a un asistente de IA?** Que un prompt vago da una respuesta genérica, y que la IA rellena lo que no le digo con supuestos, incluso con información de otros proyectos. Aprendí a darle siempre el contexto real (columnas, tipos, resultados), a separar las instrucciones de los datos con delimitadores, a pedirle que revise sus propias respuestas y, sobre todo, a verificar todo lo que me da: ejecutar el código, contrastar las cifras con el notebook y comprobar que las referencias existen.
 
 ### 12.4 Conversaciones completas (opcional)
 
 | Apartado | Enlace o archivo |
 |---|---|
-| | |
+| Todos | La conversación con Claude no se adjunta; los prompts relevantes están copiados de forma literal en cada apartado de esta bitácora |
 
 ### 12.5 Declaración de uso responsable
 
 Declaro que los prompts registrados en esta bitácora son los que usé realmente. Verifiqué el código, las cifras y las referencias generadas con IA, y puedo explicar cada parte del proyecto durante la sustentación.
 
-**Nombre del aprendiz:** ______________________ **Fecha:** ______________
+**Nombre del aprendiz:** Juan Camilo Sarrazola Agudelo **Fecha:** 3 de diciembre de 2026
 
 > En la lista de referencias del informe, cita el asistente de IA en formato APA 7.ª. Por ejemplo:
 > OpenAI. (2025). *ChatGPT* (versión del 15 de octubre) [Modelo de lenguaje de gran tamaño]. https://chat.openai.com
