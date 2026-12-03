@@ -351,31 +351,100 @@ Al final, explica en 3 líneas por qué conviene usar rutas relativas.
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Rol o persona, contexto estructurado, delimitadores, restricciones, formato de salida, generación de alternativas |
+| Objetivo del prompt | Generar el código del análisis univariado (medidas, frecuencias y una gráfica por variable) y elegir el mejor gráfico para una variable muy sesgada |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, secciones 4.1 a 4.10; 7 figuras en `reports/figures/` |
 
 ```text
+<rol>
+Actúa como analista de datos senior especializado en estadística descriptiva.
+</rol>
 
+<contexto>
+Proyecto: Vehículos eléctricos y calidad del aire. En mi notebook ya tengo cargados estos DataFrames:
+- country_year: panel de 60 países entre 2010 y 2023 (641 filas). Columnas: country, iso3, region, income_group (str); year, ev_sales, ev_sales_cum (int64); ev_sales_growth_pct, pm25, pm25_change (float64, los dos con nulos en el primer año de cada país).
+- wa_year: Washington 2017-2025 (9 filas). Columnas: year, bev, phev, wa_ev_total, wa_total_vehicles (int64); wa_pct_ev, pct_bev_of_ev, us_pm25 (float64, us_pm25 con nulos en 2024 y 2025).
+- wa_county: 39 condados de Washington. Columnas: county (str); registered_evs, cities, history_ev_total, history_total_vehicles (int64); bev_share_pct, avg_range_miles, avg_model_year, history_pct_ev, diff_vs_history_pct (float64).
+También tengo definida la variable FIGURES con la ruta reports/figures/.
+</contexto>
+
+<instruccion>
+Genera el código del análisis univariado:
+1. Medidas de tendencia central y dispersión (media, mediana, desviación estándar, rango y cuartiles) de las variables numéricas clave: pm25, ev_sales, wa_pct_ev, us_pm25 e history_pct_ev.
+2. Frecuencias absolutas y relativas de region e income_group.
+3. Una gráfica por variable, según su tipo, guardada con plt.savefig() en FIGURES con nombre en inglés.
+Para la distribución de ev_sales, que probablemente tiene sesgo fuerte, propón 2 alternativas de gráfico, explica la ventaja de cada una y usa la mejor.
+</instruccion>
+
+<restricciones>
+- Usa solo pandas, matplotlib y seaborn.
+- Cada gráfica debe tener título, ejes con etiqueta y unidad, y leyenda cuando aplique.
+- Como country_year es un panel, aclara si cada medida usa todos los años o solo el año más reciente, y justifica la elección.
+- No escribas interpretaciones con cifras; deja una celda Markdown con el texto "Interpretación: pendiente" después de cada resultado.
+- No modifiques los DataFrames originales.
+</restricciones>
+
+<formato>
+Una celda de código por resultado, con comentarios en español y el encabezado Markdown que va encima (4.1, 4.2, ...).
+Al final, una tabla con: figura, archivo .png, tipo de gráfico y por qué ese gráfico corresponde al tipo de variable.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** ejecuté el notebook completo con `jupyter nbconvert --execute` dentro del `.venv`, sin errores, y se generaron las 7 figuras en `reports/figures/` con nombres en inglés. Revisé que cada gráfica tuviera título, ejes con unidad y leyenda. Acepté usar solo el año más reciente (2023, con los 60 de 60 países) para que cada país cuente una vez. De las 2 alternativas para `ev_sales` acepté el histograma en escala logarítmica, porque el boxplot quedaba aplastado; comprobé que ningún país tenía ventas iguales a 0, así que no se excluyó ninguno. Al abrir el notebook en VS Code apareció `ModuleNotFoundError: matplotlib` porque estaba usando el Python de Windows y no el `.venv`; lo resolví cambiando el kernel (registrado en el apartado 11).
 
 **Prompt 2:**
 
 | Campo | Registro |
 |---|---|
-| Herramienta y versión | |
-| Técnica(s) de prompting | |
-| Objetivo del prompt | |
-| Evidencia del resultado | |
+| Herramienta y versión | Claude (Anthropic), Claude Opus 5.5 |
+| Técnica(s) de prompting | Refinamiento iterativo, few-shot, contexto estructurado, delimitadores, restricciones, formato de salida |
+| Objetivo del prompt | Reemplazar las celdas "Interpretación: pendiente" por interpretaciones escritas con mis resultados reales |
+| Evidencia del resultado | `notebooks/analytical_report.ipynb`, celdas "Interpretación" de las secciones 4.2 a 4.10 |
 
 ```text
+<contexto>
+Ya ejecuté el código del análisis univariado que me diste. Ahora necesito reemplazar las celdas "Interpretación: pendiente" con interpretaciones basadas en mis resultados reales.
+</contexto>
 
+<resultados_reales>
+Año de referencia del panel: 2023 (60 de 60 países con dato).
+
+Medidas:
+- pm25 (países, 2023) [µg/m³]: n=60, media=16.57, mediana=13.72, desv=11.48, min=4.57, q1=8.55, q3=21.11, max=57.19, rango=52.62
+- ev_sales (países, 2023) [vehículos]: n=60, media=227786.37, mediana=17080, desv=1067547.29, min=100, q1=5290, q3=91250, max=8200000, rango=8199900
+- wa_pct_ev (Washington, 2017-2025) [%]: n=9, media=2.35, mediana=1.75, desv=1.69, min=0.60, q1=1.09, q3=3.37, max=5.38, rango=4.77
+- us_pm25 (EE. UU., 2017-2023) [µg/m³]: n=7, media=7.58, mediana=7.69, desv=0.41, min=6.97, q1=7.35, q3=7.75, max=8.23, rango=1.26
+- history_pct_ev (39 condados) [%]: n=39, media=2.59, mediana=2.05, desv=1.87, min=0.36, q1=1.29, q3=3.32, max=9.16, rango=8.79
+- Países con ventas = 0 excluidos del histograma logarítmico: 0
+
+Frecuencias (una fila por país):
+- region: Europe & Central Asia 33 (55.0%), East Asia & Pacific 13 (21.7%), Latin America & Caribbean 5 (8.3%), Middle East & North Africa 3 (5.0%), North America 2 (3.3%), South Asia 2 (3.3%), Sub-Saharan Africa 2 (3.3%)
+- income_group: Lower middle income 5 (8.3%), Upper middle income 12 (20.0%), High income 43 (71.7%). No hay países de ingreso bajo.
+</resultados_reales>
+
+<ejemplo>
+Así quiero cada interpretación (este es el ejemplo para la sección 4.6):
+"**Interpretación:** entre 2017 y 2023 el PM2.5 promedio de EE. UU. se mantuvo estable, con una media de 7,58 µg/m³ y un rango de solo 1,26 µg/m³ (mínimo 6,97 y máximo 8,23). Esto importa para la pregunta porque, si el PM2.5 casi no cambia mientras los vehículos eléctricos crecen, cualquier asociación será débil y habrá que interpretarla con cuidado."
+</ejemplo>
+
+<instruccion>
+Redacta las interpretaciones de las secciones 4.2, 4.3, 4.4, 4.5, 4.7, 4.8, 4.9 y 4.10 siguiendo el mismo formato del ejemplo, y usa el ejemplo tal cual para la 4.6.
+</instruccion>
+
+<restricciones>
+- Usa SOLO las cifras de <resultados_reales>; no inventes ni calcules cifras nuevas que no puedas justificar.
+- Cada interpretación: máximo 3 oraciones, con (1) qué muestra el dato y (2) por qué importa para la pregunta analítica.
+- Usa coma decimal y las unidades del diccionario.
+- No afirmes causalidad.
+</restricciones>
+
+<formato>
+Una lista con el número de la sección y el texto listo para pegar.
+</formato>
 ```
 
-**Verificación y ajustes:**
+**Verificación y ajustes:** comparé cada cifra de las 9 interpretaciones con la salida real del notebook y todas coinciden. La única cifra que la IA calculó fue "la media es más de 13 veces la mediana" en la 4.4; la comprobé: 227.786 / 17.080 = 13,3. En la 4.5 la IA usó una frase neutral ("osciló entre") porque no le di los valores año por año; la revisé contra la gráfica de barras. Confirmé que ninguna interpretación afirma causalidad. Las inserté en el notebook con un script de `nbformat` que reemplaza solo las 9 celdas pendientes, en orden.
 
 **Prompt 3:**
 
