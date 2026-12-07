@@ -26,7 +26,7 @@ bitácora de prompts.
 El proyecto es un análisis **diagnóstico**: busca explicar por qué varía el PM2.5 entre países y en el tiempo, y si esa
 variación se asocia con la adopción de vehículos eléctricos o con otros factores, como el nivel de ingreso.
 
-- Las medidas descriptivas del Momento 4 (media, mediana, cuartiles y frecuencias) son la base del diagnóstico, no su objetivo.
+- Las medidas estadísticas del Momento 4 (media, mediana, cuartiles y frecuencias) son la base del diagnóstico, no su objetivo.
 - El diagnóstico está en el Momento 5: comparación por grupos de ingreso, correlaciones, valores atípicos y detección del
   ingreso como variable de confusión.
 - No es un análisis causal: identifica asociaciones y posibles explicaciones, pero no prueba que una variable cause la otra.
