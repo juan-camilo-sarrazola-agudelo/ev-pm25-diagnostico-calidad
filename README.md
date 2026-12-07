@@ -20,7 +20,20 @@ bitácora de prompts.
 
 **Pregunta respondida en la EV09:** ¿El aumento de carros eléctricos ayuda a reducir el PM2.5? Se amplió el período a
 2010-2023 porque el PM2.5 por país solo está disponible hasta 2023 y un período más largo permite ver la tendencia.
-Tipo de análisis: diagnóstico.
+
+### Tipo de análisis: diagnóstico
+
+El proyecto es un análisis **diagnóstico**: busca explicar por qué varía el PM2.5 entre países y en el tiempo, y si esa
+variación se asocia con la adopción de vehículos eléctricos o con otros factores, como el nivel de ingreso.
+
+- Las medidas descriptivas del Momento 4 (media, mediana, cuartiles y frecuencias) son la base del diagnóstico, no su objetivo.
+- El diagnóstico está en el Momento 5: comparación por grupos de ingreso, correlaciones, valores atípicos y detección del
+  ingreso como variable de confusión.
+- No es un análisis causal: identifica asociaciones y posibles explicaciones, pero no prueba que una variable cause la otra.
+
+**Nota sobre la bitácora:** en algunos prompts de [`prompts.md`](prompts.md) aparece "descriptivo-diagnóstico" porque así
+estaba definido cuando se escribieron. Los prompts se conservan literales, como exige la guía. El tipo de análisis se
+ajustó después a diagnóstico en el informe, el notebook y este README (ver la verificación del apartado 7).
 
 ## Resultados principales (EV09)
 
