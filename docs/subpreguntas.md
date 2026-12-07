@@ -1,7 +1,7 @@
 # Subpreguntas del proyecto
 
 **Pregunta analítica:** ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
-**Tipo de análisis:** descriptivo-diagnóstico
+**Tipo de análisis:** diagnóstico
 
 | # | Subpregunta | Dataset | Columnas | Operación de Pandas | Gráfico |
 |---|---|---|---|---|---|

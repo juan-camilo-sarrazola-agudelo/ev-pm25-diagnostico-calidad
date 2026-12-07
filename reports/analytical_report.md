@@ -29,7 +29,7 @@ Este informe analiza si el aumento de los vehículos eléctricos (EV) se asocia 
 
 **Pregunta analítica:** ¿El aumento de carros eléctricos ayuda a reducir el PM2.5?
 
-**Tipo de análisis:** descriptivo-diagnóstico. Describe tendencias y distribuciones, y explora asociaciones entre variables sin establecer causalidad.
+**Tipo de análisis:** diagnóstico. Busca explicar por qué varía el PM2.5 entre países y en el tiempo, explorando su asociación con la adopción de vehículos eléctricos y con otros factores, como el nivel de ingreso, sin establecer causalidad.
 
 **Subpreguntas:**
 
@@ -340,7 +340,7 @@ Con estos datos **no se puede afirmar que el aumento de los vehículos eléctric
 - **Calidad de los datos:** el PM2.5 de la subpregunta 4 es el promedio nacional de EE. UU., no el de Washington, y faltan 2024 y 2025.
 - **Sesgos de composición:** el grupo de ingreso medio bajo tiene 1 país en 2015 y 2019, y 5 en 2023, por lo que su evolución no es comparable.
 - **Variables faltantes:** no hay datos de otras fuentes de PM2.5 (industria, generación eléctrica, quemas, clima) ni del parque automotor total por país.
-- **Método:** el análisis es descriptivo-diagnóstico; las correlaciones muestran asociación, no causalidad.
+- **Método:** el análisis es diagnóstico; las correlaciones muestran asociación, no causalidad.
 
 **Próximos pasos:**
 1. Agregar variables de control, como el ingreso per cápita y la fuente de generación eléctrica, y estimar un modelo de regresión.

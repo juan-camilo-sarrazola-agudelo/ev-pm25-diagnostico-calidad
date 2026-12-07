@@ -134,7 +134,7 @@ Debajo, en 2 líneas, explica por qué ese conjunto de subpreguntas cubre la pre
 </formato>
 ```
 
-**Verificación y ajustes:** comparé cada columna propuesta con los encabezados reales de mis CSV (`head -3` en Git Bash) y todas existen. Olvidé llenar el tipo de análisis en el prompt; mi análisis es descriptivo-diagnóstico, según la EV02. Acepté las 5 subpreguntas, con estos ajustes: en la subpregunta 4 anoté como limitación que `us_pm25` es el promedio de todo EE. UU. y no solo de Washington; en la subpregunta 2 mantuve la correlación de Spearman porque `ev_sales_growth_pct` puede tener valores extremos; la subpregunta 5 la dejé como contexto de adopción, porque no usa PM2.5.
+**Verificación y ajustes:** comparé cada columna propuesta con los encabezados reales de mis CSV (`head -3` en Git Bash) y todas existen. Olvidé llenar el tipo de análisis en el prompt; mi análisis es diagnóstico, según la EV02. Acepté las 5 subpreguntas, con estos ajustes: en la subpregunta 4 anoté como limitación que `us_pm25` es el promedio de todo EE. UU. y no solo de Washington; en la subpregunta 2 mantuve la correlación de Spearman porque `ev_sales_growth_pct` puede tener valores extremos; la subpregunta 5 la dejé como contexto de adopción, porque no usa PM2.5.
 
 **Prompt 2:**
 
@@ -620,7 +620,7 @@ Markdown con encabezados numerados 6.1 a 6.5, listo para pegar en el notebook y 
 </formato>
 ```
 
-**Verificación y ajustes:** comparé cada cifra de las secciones 6.1 a 6.5 con las salidas del notebook (secciones 5.1 a 5.9) y todas coinciden. Comprobé que cada una de las 4 recomendaciones indica de qué hallazgo sale y que ninguna frase afirma causalidad. La respuesta a la pregunta es "no se puede afirmar", y estoy de acuerdo con ella porque la asociación entre países (−0,442) se confunde con el nivel de ingreso. Las limitaciones incluyen los sesgos que yo había detectado: el grupo de ingreso medio bajo con 1 solo país en 2015 y 2019, y el PM2.5 nacional en Washington.
+**Verificación y ajustes:** comparé cada cifra de las secciones 6.1 a 6.5 con las salidas del notebook (secciones 5.1 a 5.9) y todas coinciden. Comprobé que cada una de las 4 recomendaciones indica de qué hallazgo sale y que ninguna frase afirma causalidad. La respuesta a la pregunta es "no se puede afirmar", y estoy de acuerdo con ella porque la asociación entre países (−0,442) se confunde con el nivel de ingreso. Las limitaciones incluyen los sesgos que yo había detectado: el grupo de ingreso medio bajo con 1 solo país en 2015 y 2019, y el PM2.5 nacional en Washington. Después ajusté el tipo de análisis a solo diagnóstico en el informe, el notebook y el README; el prompt conserva el texto original porque se registra de forma literal.
 
 ---
 

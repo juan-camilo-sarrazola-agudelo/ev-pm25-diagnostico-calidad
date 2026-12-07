@@ -13,14 +13,14 @@ Aprendiz: Juan Camilo Sarrazola Agudelo · Ficha 3169901 · SENA
 Proyecto de ciencia de datos que revisa con datos abiertos si el crecimiento de los vehículos eléctricos se
 relaciona con una baja del material particulado fino (PM2.5). En la EV05 se hizo el **diagnóstico de calidad** de los
 datasets. En la EV07 se **limpiaron, analizaron y combinaron** para obtener datos confiables. En la EV09 se hizo el
-**análisis descriptivo y visual** para responder la pregunta, con apoyo de inteligencia artificial documentado en la
+**análisis diagnóstico** para responder la pregunta, con apoyo de inteligencia artificial documentado en la
 bitácora de prompts.
 
 **Pregunta analítica (EV02):** ¿El aumento de vehículos eléctricos en las ciudades se relaciona con una baja del PM2.5 (µg/m³) entre 2021 y 2025?
 
 **Pregunta respondida en la EV09:** ¿El aumento de carros eléctricos ayuda a reducir el PM2.5? Se amplió el período a
 2010-2023 porque el PM2.5 por país solo está disponible hasta 2023 y un período más largo permite ver la tendencia.
-Tipo de análisis: descriptivo-diagnóstico.
+Tipo de análisis: diagnóstico.
 
 ## Resultados principales (EV09)
 
